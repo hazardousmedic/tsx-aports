@@ -13,8 +13,9 @@
 # 0.3.8: tsx-display-power starts fewer processes for the repeated off. It is the
 # only file that differs from 0.2.0.
 # 0.3.15: tsx-idled reads the kiosk.conf layers with tsx-conf.h (defaults, board, user).
+# 0.3.17: RAMP_AUTO_STEP_MS, a fixed time for each brightness level.
 pkgname=tsx-idled
-pkgver=0.3.15
+pkgver=0.3.17
 pkgrel=0
 pkgdesc="TSX idle daemon: backlight timeout, blank and wake, and the tsx-blank and tsx-display-power tools"
 url="https://github.com/tsx-mainline/tsx-aports"
@@ -41,5 +42,5 @@ package() {
 }
 
 sha512sums="
-75266ccf1e070cdb06e70b0dc386b7038a9fe1bc79bc6e081e4dd745e3dad946abee3e86a9854de5a533dc0c4998b65b5f5709e22ac1c0f00531485b5537b268  tsx-linux-common-0.3.15.tar.gz
+a9f4e0380494534ff3c728c70d3056e0ceb93dd6c136ea68c0108f7a7f8de245393727734b1111a6e479bec3652e6373d97ceca80deb1230dd7ef143865cc94f  tsx-linux-common-0.3.17.tar.gz
 "

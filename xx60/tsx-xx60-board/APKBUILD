@@ -29,7 +29,7 @@
 # 0.3.16: the light service is tsx-sensors (Rust) in place of the shell daemon tsx-als.
 # tsx-als is only a command now. A user setting wins over panel-board.conf in tsx-cpufreqd.
 pkgname=tsx-xx60-board
-pkgver=0.3.16
+pkgver=0.3.17
 pkgrel=0
 pkgdesc="TSX xx60 board layer: board file, hardware tools, services, keys, Bluetooth chip, TFA9890 and audio"
 url="https://github.com/tsx-mainline/tsx-aports"
@@ -146,6 +146,6 @@ _ha() {
 }
 
 sha512sums="
-5ad670e57fdd1a94d0fe02ece6636952b8e25637a07ce2e08cc45b39a9ba3877c592267794ec9c2a96f906ceca3f4542d025665460e433d7eed4ac819db00881  tsx-xx60-linux-0.3.16.tar.gz
+19511b743ffcb0ae22a65ed7e83651bf28f8edc4e06f3751c9c43d00c20fa9e939c6619ea112f2aa16ef0fbd2963c35e1451a7cdb5225658e13ff46cd318fa36  tsx-xx60-linux-0.3.17.tar.gz
 b220767df979e4315233643d8285c9a26925684f95ef1d0c3ad87e05042598c33e630ba960a5569e3ee971a2e86ff0f44ac7361f03dcc5dee78995faa8fa1189  cage-0.3.1.tar.gz
 "
