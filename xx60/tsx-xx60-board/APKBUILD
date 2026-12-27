@@ -26,14 +26,17 @@
 # 0.3.13: the files are the same as in 0.3.9. The version follows the release.
 # 0.3.14: the files are the same as in 0.3.9. The version follows the release.
 # 0.3.15: the files are the same as in 0.3.9. The version follows the release.
+# 0.3.16: the light service is tsx-sensors (Rust) in place of the shell daemon tsx-als.
+# tsx-als is only a command now. A user setting wins over panel-board.conf in tsx-cpufreqd.
 pkgname=tsx-xx60-board
-pkgver=0.3.15
+pkgver=0.3.16
 pkgrel=0
 pkgdesc="TSX xx60 board layer: board file, hardware tools, services, keys, Bluetooth chip, TFA9890 and audio"
 url="https://github.com/tsx-mainline/tsx-aports"
 arch="armv7"
 license="GPL-2.0-or-later"
-depends="alsa-utils busybox i2c-tools python3 u-boot-tools"
+depends="alsa-utils busybox i2c-tools python3 tsx-base>=0.3.15 tsx-sensors u-boot-tools"
+install="$pkgname.pre-upgrade $pkgname.post-upgrade"
 makedepends="linux-headers meson samurai pkgconf wlroots0.20-dev wayland-dev
 	wayland-protocols libxkbcommon-dev libdrm-dev patch"
 # The board file /etc/conf.d/watchdog replaces the one of busybox-openrc (the
@@ -61,12 +64,10 @@ etc/conf.d/tsx-esphome
 etc/conf.d/tsx-mqtt
 etc/conf.d/tsx-panelctl
 etc/conf.d/watchdog
-etc/init.d/tsx-als
 etc/init.d/tsx-audio
 etc/init.d/tsx-boot-ok
 etc/init.d/tsx-cpufreq
 etc/init.d/tsx-tfa-dsp
-etc/logrotate.d/tsx-als
 etc/logrotate.d/tsx-cpufreq
 etc/periodic/hourly/tsx-emmc-state
 etc/securetty
@@ -145,6 +146,6 @@ _ha() {
 }
 
 sha512sums="
-f85efbc3faa69ce172bc0acd54d4c53549a8615d7a954690d2c677d39ba9030f027d52adae43ccca955da88e64a20abd3fbdcfeef524687baee44703a8baad4e  tsx-xx60-linux-0.3.15.tar.gz
+5ad670e57fdd1a94d0fe02ece6636952b8e25637a07ce2e08cc45b39a9ba3877c592267794ec9c2a96f906ceca3f4542d025665460e433d7eed4ac819db00881  tsx-xx60-linux-0.3.16.tar.gz
 b220767df979e4315233643d8285c9a26925684f95ef1d0c3ad87e05042598c33e630ba960a5569e3ee971a2e86ff0f44ac7361f03dcc5dee78995faa8fa1189  cage-0.3.1.tar.gz
 "

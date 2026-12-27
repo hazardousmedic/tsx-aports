@@ -1,0 +1,41 @@
+# Contributor: unex <7575866+unex@users.noreply.github.com>
+# Maintainer: unex <7575866+unex@users.noreply.github.com>
+# Sensor daemon: the light sensor to the backlight level, and presence. The
+# board package that uses it adds the service to the runlevel, because a panel
+# must not run two light services.
+#
+# Source: the signed tag v$pkgver of tsx-linux-common. The build downloads the
+# GitHub archive of that tag. sha512sums holds the sum of the archive. After a
+# new tag, run `abuild checksum` (README.md, "Source of the packages").
+pkgname=tsx-sensors
+pkgver=0.3.16
+pkgrel=0
+pkgdesc="TSX sensor daemon: ambient light to backlight level, and presence"
+url="https://github.com/tsx-mainline/tsx-aports"
+arch="armv7 aarch64"
+license="GPL-2.0-or-later"
+# It reads the layers of kiosk.conf that tsx-base 0.3.15 brought.
+depends="tsx-base>=0.3.15"
+makedepends="cargo"
+# The panel software lives in /usr/local, as in the image. The host test runs in
+# the CI of tsx-linux-common.
+options="!check !fhs"
+source="tsx-linux-common-$pkgver.tar.gz::https://github.com/tsx-mainline/tsx-linux-common/archive/refs/tags/v$pkgver.tar.gz"
+builddir="$srcdir/tsx-linux-common-$pkgver"
+
+# No external crate: cargo needs no network.
+build() {
+	cd "$builddir"/sensors
+	cargo build --release --locked --offline
+}
+
+package() {
+	local s="$builddir"/sensors
+	install -Dm755 "$s"/target/release/tsx-sensors "$pkgdir"/usr/local/sbin/tsx-sensors
+	install -Dm755 "$s"/etc/init.d/tsx-sensors "$pkgdir"/etc/init.d/tsx-sensors
+	install -Dm644 "$s"/etc/logrotate.d/tsx-sensors "$pkgdir"/etc/logrotate.d/tsx-sensors
+}
+
+sha512sums="
+b3886738ae59543fa67fbad922244e13922a85186100c65897e9aaf04962785a4b6cd8ceb15de02c50b5acce5f1e13c780ed8f38530e2eec6ce1fa93969a7165  tsx-linux-common-0.3.16.tar.gz
+"

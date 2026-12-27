@@ -1,0 +1,9 @@
+#!/bin/sh
+# The light service is tsx-sensors (package tsx-sensors). A new image adds it
+# from its profile. An upgrade adds it here.
+rc-update add tsx-sensors default >/dev/null 2>&1 || true
+if [ -e /run/tsx/.als-was-started ]; then
+	rm -f /run/tsx/.als-was-started
+	rc-service tsx-sensors start >/dev/null 2>&1 || echo "tsx-sensors did not start: it starts at the next boot"
+fi
+exit 0

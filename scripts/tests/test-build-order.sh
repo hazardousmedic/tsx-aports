@@ -101,7 +101,7 @@ for A in armv7 aarch64; do
 	done
 	if [ $A = armv7 ]; then
 		for pair in "common/tsx-ha xx60/tsx-xx60-ha" "xx60/tsx-xx60-board xx60/tsx-xx60-console" "xx60/tsx-xx60-console xx60/tsx-xx60-kiosk" "xx60/tsx-xx60-board xx60/tsx-xx60-ha" \
-			"xx60/tsx-xx60-kiosk xx60/tsx-xx60-ha" "xx60/tsx-xx60-chromium xx60/tsx-xx60-kiosk" "xx60/tsx-xx60-wlroots0.20 xx60/tsx-xx60-kiosk" "xx60/tsx-xx60-boot-tools xx60/tsx-xx60-kernel-lts" "common/tsx-ledbar xx60/tsx-xx60-console"; do
+			"xx60/tsx-xx60-kiosk xx60/tsx-xx60-ha" "xx60/tsx-xx60-chromium xx60/tsx-xx60-kiosk" "xx60/tsx-xx60-wlroots0.20 xx60/tsx-xx60-kiosk" "xx60/tsx-xx60-boot-tools xx60/tsx-xx60-kernel-lts" "common/tsx-ledbar xx60/tsx-xx60-console" "common/tsx-sensors xx60/tsx-xx60-board"; do
 			set -- $pair; before "$1" "$2" && ok "$A: $1 before $2" || bad "$A: $1 is not before $2"
 		done
 	else
