@@ -46,6 +46,9 @@ EXP="common/b common/a common/c common/e common/d common/f common/g xx60/h xx60/
 [ "$ORDER" = "$EXP" ] && ok "dependency order, subpackage, provides, cross category, stable for the rest" || bad "order: $ORDER (expected $EXP)"
 ORDER=$( (src_build "$R"; printf '%s\n' xx60/h common/a | order_dirs) | tr '\n' ' ')
 case "$ORDER" in "common/a xx60/h ") ok "a dependency that is not in the list is not built (b is missing here)";; *) bad "partial list: $ORDER";; esac
+mk common/a a "!b<2" ""; mk common/b b "a" ""
+ORDER=$( (src_build "$R"; printf '%s\n' common/a common/b | order_dirs) 2>&1 | tr '\n' ' ')
+[ "$ORDER" = "common/a common/b " ] && ok "a conflict (!b<2) needs nothing built: no cycle, b after a" || bad "conflict: $ORDER"
 mk common/a a "b" ""; mk common/b b "a" ""
 OUT=$( (src_build "$R"; printf '%s\n' common/a common/b | order_dirs) 2>&1); RC=$?
 [ $RC != 0 ] && case "$OUT" in *"dependency cycle"*) ok "a cycle stops with a message";; *) bad "cycle message: $OUT";; esac || bad "cycle accepted: $OUT"
@@ -87,7 +90,7 @@ for A in armv7 aarch64; do
 		declare -A owner=() pos=(); i=0
 		for D in $ORDERED; do pos[$D]=$i; i=$((i+1)); mapfile -t g < <(apkbuild_graph "$D"); for n in ${g[0]}; do owner[$n]=$D; done; done
 		for D in $ORDERED; do mapfile -t g < <(apkbuild_graph "$D")
-			for x in ${g[1]}; do n=${x%%[<>=~]*}; n=${n#!}; case $n in ""|*:*) continue;; esac
+			for x in ${g[1]}; do case $x in '!'*) continue;; esac; n=${x%%[<>=~]*}; case $n in ""|*:*) continue;; esac
 				o=${owner[$n]:-}; { [ -n "$o" ] && [ "$o" != "$D" ]; } || continue
 				[ "${pos[$o]}" -lt "${pos[$D]}" ] || echo "$D needs $o"
 			done

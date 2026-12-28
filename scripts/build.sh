@@ -196,6 +196,8 @@ apkbuild_graph() {
 # installs the depends of a package before the build, so a package that is
 # not built yet makes the build fail ("no such package"). Entries that name no
 # recipe of the list (Alpine packages, so: and cmd: names) are not important.
+# A conflict (!NAME, also with a version: uc-pxx-boot-tools 0.3.0 has
+# !uc-pxx-board<0.3.0-r0) needs nothing built: abuild installs nothing for it.
 # Packages without a relation keep their input order. A cycle stops the script.
 order_dirs() {
 	local -A owner=() deps=() state=()
@@ -211,7 +213,8 @@ order_dirs() {
 		local d=$1 x n o
 		state[$d]=1
 		for x in ${deps[$d]}; do
-			n=${x%%[<>=~]*}; n=${n#!}
+			case $x in '!'*) continue;; esac
+			n=${x%%[<>=~]*}
 			case $n in ""|*:*) continue;; esac
 			o=${owner[$n]:-}
 			{ [ -n "$o" ] && [ "$o" != "$d" ]; } || continue
