@@ -456,6 +456,10 @@ echo "[build.sh] build order:$(printf '%s\n' "$JOBS" | awk 'NF{printf " %s(%s)",
 READY=
 CHECKSUM_CMD='abuild -F checksum'
 [ "$VERIFY" = 0 ] || CHECKSUM_CMD=true
+# The data epoch lint (scripts/check-data-epoch.sh) compares the new packages
+# with the tree before this build (in CI: the published tree of carry-forward).
+EPOCH_PUB=$(mktemp -d)
+[ -d "$REPO/packages/v3.24" ] && { cp -al "$REPO/packages/v3.24/." "$EPOCH_PUB/" 2>/dev/null || cp -a "$REPO/packages/v3.24/." "$EPOCH_PUB/"; }
 while read -r PKGDIR PKGARCH; do
 	[ -n "$PKGDIR" ] || continue
 	want_build "$PKGDIR" "$PKGARCH" || continue
@@ -534,3 +538,9 @@ $JOBS
 EOF
 echo "=== packages/v3.24 ==="
 find "$REPO/packages/v3.24" -maxdepth 3 2>/dev/null || true
+# The data epoch declarations of the built packages (the gate of tsx-autoupdate
+# cannot see these release errors; each would hold back every update).
+if [ -d "$REPO/packages/v3.24" ] && ! sh "$HERE/check-data-epoch.sh" "$REPO/packages/v3.24" "$EPOCH_PUB"; then
+	rm -rf "$EPOCH_PUB"; echo "build.sh: the data epoch lint failed (scripts/check-data-epoch.sh)" >&2; exit 1
+fi
+rm -rf "$EPOCH_PUB"

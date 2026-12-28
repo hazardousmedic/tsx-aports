@@ -475,6 +475,14 @@ A testing or promote run never uses the seed: `seed_url` is refused for them, an
 
 To test a change, raise `pkgrel` or `pkgver`. A package with the version that stable has is not built again, and a testing build of an existing version is dropped.
 
+### Checks before a publish
+
+Testing and promote runs use the scripts of `main`. A testing run takes only the recipe folders from `testing`. So a change of these scripts must be on `main` before the recipes that need it go to `testing`.
+
+- **Data epoch** (`scripts/check-data-epoch.sh`, rules in tsx-linux-common `docs/data-epoch.md`): `scripts/build.sh` runs it after a build, against the published tree. A change of the data format needs two releases: first READ goes up, then WRITE. Testing keeps only the newest version, so promote the first release to stable before you publish the second one on testing.
+
+A failure stops the publish, for all families.
+
 ### Commit sources
 
 On the branch `testing` only, a recipe can build from the GitHub archive of one commit, so a change that has no tag yet can be tested:
