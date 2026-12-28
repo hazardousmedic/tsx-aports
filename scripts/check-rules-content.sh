@@ -7,7 +7,11 @@
 #   scripts/check-rules-content.sh [--category CAT] APK
 #
 # Guarded paths: each one in the package must have a sha256 that RULES-PINS
-# lists for that path. /boot/uc-pxx-lts.img and /boot/uc-pxx-stable.img (the
+# lists for that path. From uc-pxx-boot-tools 0.3.0 the twelve files of the
+# recovery set (the slot writer uc-pxx-bootctl-rec, the executors that write
+# slot A or slot B, their schedulers, uc-pxx-recovery and the mode) and the
+# data epoch helper of the board step are guarded too; from 0.3.1 the watch
+# and its init script (recovery R8) too. /boot/uc-pxx-lts.img and /boot/uc-pxx-stable.img (the
 # kernel packages of the two flavors) are checked by their Linux Image (the
 # kernel part from 2 MiB on, as the installer gate reads it): RULES-PINS line
 # "SHA256 linux-image:boot/uc-pxx-<flavor>.img". The A/B tool
@@ -37,7 +41,12 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 LIST=${TSX_RULES_PINS:-$HERE/../uc-pxx/RULES-PINS}
 GUARDED="usr/sbin/uc-pxx-bootctl etc/uc-pxx-mark-boot.sh etc/init.d/uc-pxx-boot-ok usr/sbin/uc-pxx-flash-boot
 usr/sbin/uc-pxx-arm-slot usr/sbin/uc-pxx-update-boot usr/sbin/uc-pxx-post-update usr/sbin/uc-pxx-slot
-usr/sbin/uc-pxx-data-migrate usr/sbin/uc-pxx-data-release"
+usr/sbin/uc-pxx-data-migrate usr/sbin/uc-pxx-data-release
+usr/sbin/uc-pxx-bootctl-rec usr/sbin/uc-pxx-recovery usr/sbin/uc-pxx-recovery-mode etc/init.d/uc-pxx-recovery
+etc/init.d/uc-pxx-recovery-mode usr/share/uc-pxx/crestron-chains usr/libexec/uc-pxx-recovery/uc-pxx-recovery-repair
+usr/libexec/uc-pxx-recovery/uc-pxx-recovery-refresh usr/libexec/uc-pxx-recovery/repair usr/libexec/uc-pxx-recovery/refresh
+usr/libexec/uc-pxx-recovery/switch-back usr/libexec/uc-pxx-recovery/disable-b usr/sbin/uc-pxx-data-epoch-peer
+usr/libexec/uc-pxx-recovery/watch etc/init.d/uc-pxx-watch"
 case $CAT in
 xx50|xx60|xx70) echo "check-rules-content: category $CAT: /usr/local/lib/tsx/board.sh is not guarded (a UC-P10 never installs a package of $CAT)";;
 *) GUARDED="$GUARDED usr/local/lib/tsx/board.sh";;
