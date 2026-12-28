@@ -31,6 +31,14 @@ sh "$S" "$T/p.apk" >/dev/null 2>&1 && bad "an unlisted bootctl passed" || ok "an
 TSX_ALLOW_UNREVIEWED_PINS=1 sh "$S" "$T/p.apk" 2>&1 | grep -q WARNING && ok "the override warns" || bad "no warning with the override"
 mk put "$T/other" usr/sbin/uc-pxx-arm-slot
 sh "$S" "$T/p.apk" >/dev/null 2>&1 && bad "an unlisted arm-slot passed" || ok "an unlisted arm-slot refused"
+mk put "$T/other" usr/libexec/uc-pxx-recovery/uc-pxx-recovery-repair
+sh "$S" "$T/p.apk" >/dev/null 2>&1 && bad "an unlisted repair executor passed" || ok "an unlisted repair executor refused (the recovery set is guarded)"
+mk put "$T/other" usr/sbin/uc-pxx-bootctl-rec
+sh "$S" "$T/p.apk" >/dev/null 2>&1 && bad "an unlisted uc-pxx-bootctl-rec passed" || ok "an unlisted uc-pxx-bootctl-rec refused"
+mk put "$T/other" usr/libexec/uc-pxx-recovery/watch
+sh "$S" "$T/p.apk" >/dev/null 2>&1 && bad "an unlisted watch passed" || ok "an unlisted watch refused (recovery R8, uc-pxx-boot-tools 0.3.1)"
+mk put "$T/other" etc/init.d/uc-pxx-watch
+sh "$S" "$T/p.apk" >/dev/null 2>&1 && bad "an unlisted init script of the watch passed" || ok "an unlisted init script of the watch refused"
 mk put "$T/other" usr/local/sbin/uc-pxx-led
 sh "$S" "$T/p.apk" >/dev/null 2>&1 && ok "a package without guarded files passes" || bad "an unguarded package refused"
 mk put "$T/img" boot/uc-pxx-lts.img
