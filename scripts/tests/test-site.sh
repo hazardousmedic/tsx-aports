@@ -10,6 +10,8 @@
 #   3. promote: the exact bytes of the tested apk reach stable; promoted.txt
 #      records name and sha256; stable is signed again; testing still complete.
 #   4. a stable deploy that builds a newer version: testing drops its old copy.
+#   5. promotes that would break stable: tsx-autoupdate without its tsx-base,
+#      and a data epoch that goes up in one step. Both stop.
 set -uo pipefail
 export PYTHONDONTWRITEBYTECODE=1   # no .pyc in the work tree
 HERE=$(cd "$(dirname "$0")/.." && pwd)
@@ -23,7 +25,7 @@ openssl genrsa -out "$W/project.rsa" 4096 >/dev/null 2>&1
 openssl rsa -in "$W/project.rsa" -pubout -out "$W/project.rsa.pub" >/dev/null 2>&1
 mkdir -p "$W/keys" && cp "$W/project.rsa.pub" "$W/keys/"
 
-# mkpkg NAME REL DESTDIR
+# mkpkg NAME REL DESTDIR [DEPENDS [EPOCH]]: EPOCH is the data epoch (WRITE = READ)
 mkpkg() {
 	local b="$W/b-$1-$2"; mkdir -p "$b/common/$1"
 	cat > "$b/common/$1/APKBUILD" <<APKBUILD
@@ -34,7 +36,10 @@ pkgdesc="test-site.sh fixture"
 url="https://example.invalid"
 arch=noarch
 license="GPL-2.0-or-later"
-package() { mkdir -p "\$pkgdir"/usr/share/$1; echo $2 > "\$pkgdir"/usr/share/$1/rel; }
+depends="${4:-}"
+options="!fhs"
+package() { mkdir -p "\$pkgdir"/usr/share/$1; echo $2 > "\$pkgdir"/usr/share/$1/rel
+	[ -z "${5:-}" ] || { mkdir -p "\$pkgdir"/usr/local/share/tsx; printf 'TSX_DATA_EPOCH_WRITE=%s\nTSX_DATA_EPOCH_READ=%s\n' "${5:-}" "${5:-}" > "\$pkgdir"/usr/local/share/tsx/data-epoch; }; }
 APKBUILD
 	docker run --rm --platform linux/arm/v7 -v "$b:/b" -v "$3:/out" -v "$W/project.rsa:/keys/project.rsa:ro" \
 		-v "$W/project.rsa.pub:/keys/project.rsa.pub:ro" alpine:3.24 sh -euc '
@@ -51,7 +56,7 @@ TST=$W/built-testing; mkdir -p "$TST"; mkpkg tsx-fix 2 "$TST"; mkpkg tsx-new 1 "
 
 # Scripts as in a checkout (index.sh finds keep/ next to itself: none here).
 R=$W/repo; mkdir -p "$R/scripts"
-cp "$HERE/index.sh" "$HERE/arch-image.sh" "$HERE/assemble-site.sh" "$HERE/channels.py" "$HERE/carry-forward.py" "$HERE/manifest.py" "$R/scripts/"
+cp "$HERE/index.sh" "$HERE/arch-image.sh" "$HERE/assemble-site.sh" "$HERE/channels.py" "$HERE/carry-forward.py" "$HERE/manifest.py" "$HERE/check-common-floor.py" "$HERE/check-data-epoch.sh" "$R/scripts/"
 export TSX_APORTS_KEY=$W/project.rsa KEYS_DIR=$W/keys SITE_DOMAIN=site.example.invalid
 CF="$R/scripts/carry-forward.py --keys $W/keys"
 CH="$R/scripts/channels.py"
@@ -117,4 +122,21 @@ if site "$W/live4" stable; then
 	[ "$(list "$W/live4/testing/v3.24")" = "tsx-fix-1-r3.apk tsx-new-1-r1.apk " ] && ok "testing = new stable r3 + the testing-only package" || bad "testing: $(list "$W/live4/testing/v3.24")"
 	cmp -s "$W/live4/promoted.txt" "$W/live3/promoted.txt" && ok "promoted.txt carried forward" || bad "promoted.txt changed"
 else bad "stable deploy 2: $(tail -5 "$W/site.log")"; fi
+
+echo "== 5. a promote that would break stable =="
+P=$W/p5; K=$W/k5; mkdir -p "$P" "$K"
+mkpkg tsx-base 0 "$P" "" 0; mkpkg tsx-autoupdate 0 "$P" "tsx-base>=1-r0"
+site "$W/live5" stable || bad "stable deploy 3: $(tail -5 "$W/site.log")"
+T5=$W/t5; mkdir -p "$T5"; mkpkg tsx-base 1 "$T5" "" 0; mkpkg tsx-autoupdate 1 "$T5" "tsx-base>=1-r1"
+T6=$W/t6; mkdir -p "$T6"; mkpkg tsx-base 2 "$T6" "" 1
+# promo NAME TESTING-BUILDS LIST: a promote of LIST from the live testing tree plus the builds
+promo() {
+	K=$W/k-$1; mkdir -p "$K" "$W/pp-$1"
+	$CF --from "$W/live5" --dest "$K/stable" >/dev/null 2>&1; $CF --from "$W/live5/testing" --dest "$W/pp-$1" >/dev/null 2>&1; cp -r "$2/." "$W/pp-$1/"
+	"$R/scripts/index.sh" --src "$W/pp-$1" --keep 1 --prefix testing --out "$W/tl-$1" >"$W/site.log" 2>&1 && mv "$W/tl-$1/testing/v3.24" "$K/testing-live" || { bad "$1: testing tree: $(tail -3 "$W/site.log")"; return 2; }
+	(cd "$R" && PROMOTE="$3" PACKAGES_DIR=$W/none WORK_DIR=$K OUT_DIR=$W/out-$1 scripts/assemble-site.sh promote >"$W/site.log" 2>&1)
+}
+promo lone "$T5" tsx-autoupdate && bad "a promote of tsx-autoupdate without its tsx-base went through" || { grep -q 'FAIL: .*tsx-autoupdate-1-r1 has tsx-base>=1-r1, and the newest tsx-base is 1-r0' "$W/site.log" && [ ! -f "$W/out-lone/manifest.txt" ] && ok "tsx-autoupdate without its tsx-base: the promote stops before the manifest" || bad "lone: $(tail -5 "$W/site.log")"; }
+promo pair "$T5" "tsx-autoupdate tsx-base" && [ -f "$W/out-pair/manifest.txt" ] && [ ! -e "$K/stable-before" ] && ok "both together: the promote is good" || bad "pair: $(tail -5 "$W/site.log")"
+promo epoch "$T6" tsx-base && bad "a promote took the data epoch from 0/0 to 1/1" || { grep -q 'FAIL: rule 3: .*WRITE 1 of tsx is above every published READ (0)' "$W/site.log" && [ ! -f "$W/out-epoch/manifest.txt" ] && ok "the data epoch from 0/0 to 1/1 in one promote: refused" || bad "epoch: $(tail -5 "$W/site.log")"; }
 fin
