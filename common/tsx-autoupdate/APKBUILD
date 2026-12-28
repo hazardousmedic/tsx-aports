@@ -21,8 +21,10 @@
 # 0.3.15: autoupdate.conf is in /usr/local/share/tsx/defaults, and /etc/tsx/autoupdate.conf
 # holds only the changes of the user. No network call in the boot. The files of an
 # update decide if it needs a restart. No restart while the board step is open.
+# 0.3.17.1: the mode auto shows an update in Home Assistant only when a person must
+# act, and it checks in the window (by day only when the last check is older than 26 hours).
 pkgname=tsx-autoupdate
-pkgver=0.3.15
+pkgver=0.3.17.1
 pkgrel=0
 pkgdesc="TSX automatic update of the panel packages"
 url="https://github.com/tsx-mainline/tsx-aports"
@@ -44,5 +46,5 @@ package() {
 }
 
 sha512sums="
-75266ccf1e070cdb06e70b0dc386b7038a9fe1bc79bc6e081e4dd745e3dad946abee3e86a9854de5a533dc0c4998b65b5f5709e22ac1c0f00531485b5537b268  tsx-linux-common-0.3.15.tar.gz
+eb9c5acb338a9c9afe24f6fb19855da6fdcc271dbf73e4346213a63be861837ceb26adc8a529c234e89750e356b9bb64fdfb1163d4f485d0973fa537e4deffb6  tsx-linux-common-0.3.17.1.tar.gz
 "

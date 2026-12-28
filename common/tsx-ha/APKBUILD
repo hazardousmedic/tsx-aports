@@ -17,8 +17,9 @@
 # the files in /etc/tsx hold only the changes of the user. tsx-btscan resets the
 # discovery state before a connect. tsx-esphome and the voice satellite announce the
 # current address over mDNS. The setup plugin has the Home Assistant hints.
+# 0.3.17.1: the setup page tells what the update modes show in Home Assistant.
 pkgname=tsx-ha
-pkgver=0.3.15
+pkgver=0.3.17.1
 pkgrel=0
 pkgdesc="TSX Home Assistant layer: ESPHome device, MQTT, voice satellite, Bluetooth proxy and Sendspin"
 url="https://github.com/tsx-mainline/tsx-aports"
@@ -60,5 +61,5 @@ package() {
 }
 
 sha512sums="
-75266ccf1e070cdb06e70b0dc386b7038a9fe1bc79bc6e081e4dd745e3dad946abee3e86a9854de5a533dc0c4998b65b5f5709e22ac1c0f00531485b5537b268  tsx-linux-common-0.3.15.tar.gz
+eb9c5acb338a9c9afe24f6fb19855da6fdcc271dbf73e4346213a63be861837ceb26adc8a529c234e89750e356b9bb64fdfb1163d4f485d0973fa537e4deffb6  tsx-linux-common-0.3.17.1.tar.gz
 "
