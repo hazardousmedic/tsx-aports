@@ -79,8 +79,13 @@ promote)
 	: "${PROMOTE:?set PROMOTE to the list of packages (or all)}"
 	[ -d "$WORK/stable" ] || { echo "assemble-site: no $WORK/stable" >&2; exit 1; }
 	log "promote: $PROMOTE"
+	# The two-release rule of the data epoch holds for stable by itself: a panel
+	# on stable never saw the READ step that only testing had.
+	rm -rf "$WORK/stable-before"; cp -a "$WORK/stable" "$WORK/stable-before"
 	"$CH" promote --stable "$WORK/stable" --testing "$WORK/testing-live" \
 		--packages "$PROMOTE" --log "$WORK/promoted.txt" --run "${RUN_ID:-${GITHUB_RUN_ID:-}}"
+	sh "$HERE/check-data-epoch.sh" "$WORK/stable" "$WORK/stable-before"
+	rm -rf "$WORK/stable-before"
 	"$HERE/index.sh" --src "$WORK/stable" --keep "$STABLE_KEEP" --out "$OUT"
 	testing_from_stable "$OUT/v3.24" "$WORK/testing-live"
 	;;
@@ -105,6 +110,14 @@ esac
 
 [ -z "${SITE_DOMAIN:-}" ] || echo "$SITE_DOMAIN" > "$OUT/CNAME"
 if [ -f "$WORK/promoted.txt" ]; then cp "$WORK/promoted.txt" "$OUT/promoted.txt"; else : > "$OUT/promoted.txt"; fi
+
+# tsx-autoupdate needs its tsx-base, and the recovery set of uc-pxx needs every
+# gated common package at its floor. One package that a release or a promote
+# forgot would stop each update on such a panel. The mode testing does not
+# change stable.
+FLOOR_TREES=("$OUT/testing/v3.24")
+[ "$MODE" = testing ] || FLOOR_TREES+=("$OUT/v3.24")
+"$HERE/check-common-floor.py" "${FLOOR_TREES[@]}"
 
 # Last check: every index signature and apk checksum in both trees must verify
 # against the committed key.

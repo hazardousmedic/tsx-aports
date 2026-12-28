@@ -387,7 +387,8 @@ To test a change, raise `pkgrel` or `pkgver`. A package with the version that st
 
 Testing and promote runs use the scripts of `main`. A testing run takes only the recipe folders from `testing`. So a change of these scripts must be on `main` before the recipes that need it go to `testing`.
 
-- **Data epoch** (`scripts/check-data-epoch.sh`, rules in tsx-linux-common `docs/data-epoch.md`): `scripts/build.sh` runs it after a build, against the published tree. A change of the data format needs two releases: first READ goes up, then WRITE. Testing keeps only the newest version, so promote the first release to stable before you publish the second one on testing.
+- **Data epoch** (`scripts/check-data-epoch.sh`, rules in tsx-linux-common `docs/data-epoch.md`): `scripts/build.sh` runs it after a build, against the published tree. A promote runs it for stable, against the stable tree before the promote. A change of the data format needs two releases: first READ goes up, then WRITE. Testing keeps only the newest version, so promote the first release to stable before you publish the second one on testing.
+- **Floors** (`scripts/check-common-floor.py`): `scripts/assemble-site.sh` runs it on the indexes of each tree that the run changes. The newest `tsx-autoupdate`, `uc-pxx-board` and `uc-pxx-boot-tools` must fit the newest package of each project depend and conflict. So promote `tsx-autoupdate` together with its `tsx-base`.
 
 A failure stops the publish, for all families.
 
